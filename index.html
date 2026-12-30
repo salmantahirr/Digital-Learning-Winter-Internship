@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Design lab • Evidence before slides</title>
+<style>
+*{box-sizing:border-box}body{background:#eff4f6;color:#112f49;font:18px/1.45 system-ui;margin:0}main{max-width:780px;margin:auto;padding:4vw 16px}header{display:flex;justify-content:space-between;align-items:center;color:#07675f;font-size:14px;font-weight:700}progress{display:block;width:100%;accent-color:#07776f;margin:12px 0 24px;height:10px}article{padding:clamp(16px,4vw,34px);background:white;border-radius:20px;border:1px solid #d0dce6}h1{font-size:clamp(24px,4vw,36px);line-height:1.12;margin:10px 0}small{letter-spacing:2px;color:#06665d;font-weight:bold}button{font:inherit;background:white;border:1px solid #658396;border-radius:10px;padding:12px 15px;color:inherit;text-align:left;cursor:pointer;min-height:46px}#choices button{display:block;width:100%;margin-top:10px}button:hover{background:#edf8f5}button:focus-visible{outline:4px solid #ad4f02;outline-offset:2px}button:disabled{cursor:default;color:#526474}#next,button[aria-pressed=true]{background:#0a5260;color:white}#feedback:not(:empty){padding:14px;background:#fef2d9;border-left:5px solid #b76004}footer{font-size:15px;margin-top:18px}#listen{font-size:15px}
+</style>
+<main><header>DESIGN LAB &nbsp; / &nbsp; 01 <button id="listen">Read aloud</button></header>
+<progress aria-label="Decisions completed" max="4" value="0"></progress>
+<article><small id="step"></small><h1 id="title" tabindex="-1"></h1><p id="brief"></p><div id="choices"></div><p role="status" id="feedback"></p><button id="next" hidden>Continue →</button></article>
+<footer>Post Graduate Program in Instructional Design · Aim for 3/4. Select one answer per case, then read the coaching note. Refresh to reset.</footer></main>
+<script>
+const cases=[
+['Objective','What counts as success?','Design a lesson for a help desk. Trainees must spot urgent tickets. Choose a measurable objective.',['Understand urgency.','Flag at least four of five urgent tickets in a sample queue.','Watch a five-minute video.'],1,['Understanding is invisible. Specify the action and pass mark.','Flagging is observable and four of five sets a criterion.','Watching measures attendance. Ask for a decision.']],
+['Assessment','How will you test the skill?','Select evidence that a trainee can recognise urgency in context.',['Have them sort an unseen inbox against a scoring key.','Ask for a definition of urgency.','Count time spent reading.'],0,['An unseen inbox tests the actual decision.','Recall can be strong even when triage fails.','Time tells you little about the choices made.']],
+['Coaching','A trainee missed an outage.','The rubric says an outage affecting an entire team is urgent. Choose feedback that helps on the next ticket.',['Wrong.','Review the entire course.','Look for how many people are affected. Try classifying a team outage again.'],2,['A verdict leaves the learner guessing.','Narrow the practice to the missed cue.','This names the cue and gives a chance to apply it.']],
+['Transfer','Now design for dispatch.','The goal is to route three of four parcels correctly using a zone map. Pick the strongest assessment.',['List all the zone names.','Route four new parcels with the map and check each destination.','Rate confidence from one to five.'],1,['Naming a zone skips the routing decision.','This preserves the tools, action and criterion.','Confidence may guide coaching but cannot verify performance.']]
+]
+const el=id=>document.getElementById(id)
+let i=0,miss=[]
+function render(){
+ const c=cases[i]
+ document.querySelector('progress').value=i
+ el('choices').replaceChildren()
+ el('feedback').textContent=''
+ el('next').hidden=!!c
+ el('step').textContent=c?(i+1)+' / 4   '+c[0].toUpperCase():'RESULT'
+ el('title').textContent=c?c[1]:(4-miss.length)+' / 4 · '+(miss.length<=1?'Target met':'Try again')
+ el('brief').textContent=c?c[2]:(miss.length?'Revisit '+miss.join(', ')+'. ':'')+'Write an objective for a new job and pair it with a task that tests exactly that action.'
+ el('next').textContent=c?'Continue →':'Restart'
+ if(c)c[3].forEach((a,j)=>{
+  const b=document.createElement('button')
+  b.textContent=String.fromCharCode(65+j)+' · '+a
+  b.onclick=()=>{
+   if(!el('next').hidden)return
+   if(j!==c[4])miss.push(c[0])
+   for(const x of el('choices').children)x.disabled=true
+   b.setAttribute('aria-pressed','true')
+   el('feedback').textContent=(j===c[4]?'Correct. ':'Best choice '+String.fromCharCode(65+c[4])+'. ')+c[5][j]
+   el('next').hidden=false
+   document.querySelector('progress').value=i+1
+   el('next').focus()
+  }
+  el('choices').append(b)
+ })
+ el('title').focus()
+}
+el('next').onclick=()=>{if(window.speechSynthesis)speechSynthesis.cancel()
+ if(++i>4){i=0;miss=[]} render()}
+el('listen').hidden=!window.speechSynthesis
+el('listen').onclick=()=>{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(document.querySelector('article').innerText))}
+render()
+</script></html>
